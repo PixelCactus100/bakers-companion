@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Baker's Companion</title>
+    
+    <!-- PWA Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="BakersApp">
+    <link rel="apple-touch-icon" href="assets/icon.png">
+    
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Auth Screen -->
+    <div id="auth-screen" style="display: flex; position: fixed; inset: 0; background: var(--clr-bg); z-index: 9999; flex-direction: column; align-items: center; justify-content: center; padding: 2rem;">
+        <div style="background: white; padding: 2rem; border-radius: 16px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 400px; text-align: center;">
+            <h1 class="logo" style="margin-bottom: 1.5rem; font-size: 2rem;">Baker's Companion</h1>
+            <p style="color: var(--clr-text-muted); margin-bottom: 1.5rem;">Sign in to sync your recipes across all devices.</p>
+            
+            <div id="auth-error" style="color: #ef4444; font-size: 0.85rem; margin-bottom: 1rem; display: none;"></div>
+            
+            <input type="email" id="auth-email" placeholder="Email Address" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--clr-border); border-radius: 8px; font-family: inherit;">
+            <input type="password" id="auth-password" placeholder="Password" style="width: 100%; padding: 0.75rem; margin-bottom: 1.5rem; border: 1px solid var(--clr-border); border-radius: 8px; font-family: inherit;">
+            
+            <button id="auth-login-btn" class="btn btn-primary" style="width: 100%; margin-bottom: 0.75rem; padding: 0.75rem;">Log In</button>
+            <button id="auth-signup-btn" class="btn btn-secondary" style="width: 100%; padding: 0.75rem;">Create Account</button>
+        </div>
+    </div>
+
+    <div id="app" class="app-container" style="display: none;">
+        <!-- Floating Glassmorphic Header -->
+        <header class="glass-header">
+            <div class="header-content" style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                <h1 class="logo">Baker's Companion</h1>
+                <button id="open-settings-btn" style="background: none; border: none; font-size: 1.5rem; cursor: pointer;">⚙️</button>
+            </div>
+        </header>
+
+        <!-- Main Content Area where views will be mounted -->
+        <main id="main-content" class="content-area">
+            <div class="loading-state">Loading...</div>
+        </main>
+
+        <!-- Data Safety Settings Modal -->
+        <div id="settings-modal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; align-items: center; justify-content: center; padding: 1rem; backdrop-filter: blur(4px);">
+            <div style="background: var(--clr-bg, #f8fafc); width: 100%; max-width: 450px; border-radius: 12px; padding: 1.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); max-height: 90vh; overflow-y: auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h3 style="margin: 0; font-size: 1.25rem;">Data Protection & Settings</h3>
+                    <button id="close-settings-btn" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #64748b;">&times;</button>
+                </div>
+                
+                <div style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; font-size: 0.9rem;">
+                    <p style="margin-top: 0; font-weight: 600;">☁️ Cloud Sync Active</p>
+                    <ul style="padding-left: 1rem; margin-bottom: 0;">
+                        <li style="margin-bottom: 0.5rem;">Your data is securely backed up to your account.</li>
+                        <li style="margin-bottom: 0.5rem;">Any changes you make are instantly saved.</li>
+                        <li>You can safely log in on any device to access your recipes.</li>
+                    </ul>
+                </div>
+
+                <div style="margin-bottom: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid #e2e8f0; text-align: center;">
+                    <p style="font-size: 0.85rem; color: #64748b; margin-bottom: 0.75rem;" id="settings-account-email">Logged in securely</p>
+                    <button id="auth-logout-btn" style="background: #ef4444; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">Sign Out</button>
+                </div>
+
+                <div style="display: flex; flex-direction: column; gap: 1rem;">
+                    <h4 style="margin: 0; color: #334155; font-size: 0.9rem;">Manual Backup Options</h4>
+                    <button id="download-backup-btn" style="background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem;">📥 Download Offline Backup (.json)</button>
+                    
+                    <div style="position: relative; width: 100%;">
+                        <input type="file" id="restore-file-input" accept=".json" style="display: none;">
+                        <button id="restore-backup-btn" style="width: 100%; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; padding: 1rem; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 1rem;">📤 Restore from Backup</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floating Glassmorphic Bottom Navigation -->
+        <nav class="bottom-nav glass-nav">
+            <button class="nav-btn active" data-view="pantry">
+                <span class="icon">🥫</span>
+                <span class="label">Pantry</span>
+            </button>
+            <button class="nav-btn" data-view="recipes">
+                <span class="icon">📖</span>
+                <span class="label">Recipes</span>
+            </button>
+            <button class="nav-btn" data-view="calculations">
+                <span class="icon">💵</span>
+                <span class="label">Calculations</span>
+            </button>
+            <button class="nav-btn" data-view="planner">
+                <span class="icon">🧮</span>
+                <span class="label">Planner</span>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Application Logic (Sequential loads to avoid CORS on local files) -->
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.9.0/firebase-firestore-compat.js"></script>
+    <script src="js/firebase-init.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/conversions.js"></script>
+    <script src="js/pantry.js"></script>
+    <script src="js/recipes.js"></script>
+    <script src="js/pricing.js"></script>
+    <script src="js/planner.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
